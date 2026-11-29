@@ -171,6 +171,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Change Log
 
+-   `10.0.1`: Startup skeleton
 -   `10.0.0`: Skeleton across app replacing basic spinner
 -   `9.0.2`: Uninstalled @capacitor/status-bar
 -   `9.0.1`: Refresh token for Android too
@@ -308,6 +309,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Android Release Log
 
+-   `117`: `10.0.1`
 -   `116`: `10.0.0`
 -   `115`: `9.0.2`
 -   `114`: `9.0.1`

@@ -1,13 +1,49 @@
 <template>
-    <spinner />
+    <ion-page>
+        <ion-header class="margin-bottom-4" aria-hidden="true">
+            <ion-toolbar>
+                <ion-row>
+                    <ion-col size="12" class="startup-toolbar">
+                        <div class="startup-toolbar-action">
+                            <skeleton-text width="var(--icon-md)" height="var(--icon-md)" :animated="false" />
+                        </div>
+                        <div class="startup-search">
+                            <skeleton-text
+                                height="var(--touch-target)"
+                                border-radius="var(--radius-md)"
+                                :animated="false"
+                            />
+                        </div>
+                        <div class="startup-toolbar-action">
+                            <skeleton-text width="var(--icon-md)" height="var(--icon-md)" :animated="false" />
+                        </div>
+                    </ion-col>
+                </ion-row>
+            </ion-toolbar>
+        </ion-header>
+
+        <ion-content :fullscreen="true">
+            <div class="visually-hidden" role="status">Checking your session</div>
+            <div aria-busy="true">
+                <view aria-hidden="true">
+                    <ion-row v-for="index in 5" :key="index" class="display-flex ion-justify-content-center">
+                        <ion-col sizeXs="12" sizeSm="12" sizeMd="10" sizeLg="8" sizeXl="8">
+                            <minified-vocabulary-skeleton />
+                        </ion-col>
+                    </ion-row>
+                </view>
+            </div>
+        </ion-content>
+    </ion-page>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { useRoute } from 'vue-router';
-import Spinner from '@/views/shared/Spinner.vue';
+import SkeletonText from '@/views/shared/SkeletonText.vue';
+import MinifiedVocabularySkeleton from '@/views/vocab-read/MinifiedVocabularySkeleton.vue';
 import NativeStorage from '@/utils/NativeStorage';
-import { useBackButton, useIonRouter } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonRow, IonCol, IonContent, useBackButton, useIonRouter } from '@ionic/vue';
 import { App } from '@capacitor/app';
 import Toast from '@/utils/Toast';
 import MessageDB from '@/utils/MessageDB';
@@ -22,7 +58,14 @@ import User from '@/domains/User';
 export default defineComponent({
     name: 'Home',
     components: {
-        Spinner,
+        IonPage,
+        IonHeader,
+        IonToolbar,
+        IonRow,
+        IonCol,
+        IonContent,
+        SkeletonText,
+        MinifiedVocabularySkeleton,
     },
     setup() {
         const ionRouter = useIonRouter();
@@ -96,3 +139,31 @@ export default defineComponent({
     },
 });
 </script>
+
+<style scoped>
+.startup-toolbar {
+    display: flex;
+    align-items: center;
+    padding-inline: 0;
+}
+
+.startup-toolbar-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    flex: 0 0 auto;
+}
+
+.startup-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: var(--space-2xs);
+}
+
+.startup-toolbar :deep(ion-skeleton-text) {
+    --background: var(--ion-toolbar-color);
+    opacity: 0.4;
+}
+</style>
