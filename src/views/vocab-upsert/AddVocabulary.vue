@@ -9,7 +9,11 @@
             :manual-back-icon-handler="back"
         />
 
-        <ion-content :fullscreen="true" id="add-vocabulary">
+        <ion-content
+            :fullscreen="true"
+            id="add-vocabulary"
+            :class="{ 'vocabulary-editor-enter': returningFromDefinition }"
+        >
             <div class="visually-hidden" role="status" aria-atomic="true">{{ loadingStatus }}</div>
             <ion-row class="display-flex ion-justify-content-center">
                 <ion-col sizeXs="12" sizeSm="12" sizeMd="10" sizeLg="8" sizeXl="8" :aria-busy="isLoading">
@@ -239,7 +243,7 @@
     </ion-page>
 
     <!--https://v3.vuejs.org/guide/component-attrs.html#disabling-attribute-inheritance-->
-    <ion-page v-bind="$attrs" v-if="isInDefinition()">
+    <ion-page v-bind="$attrs" v-if="isInDefinition()" class="definition-editor-enter">
         <add-definition
             :word="word"
             :vocabulary-id="id"
@@ -338,6 +342,7 @@ export default defineComponent({
                 { title: 'Draft', tipWidths: ['100%', '65%'] },
             ],
             currentPage: PageType.VOCABULARY_CU,
+            returningFromDefinition: false,
             mode: '',
             headerTitle: '',
             id: uuidV4(),
@@ -478,6 +483,8 @@ export default defineComponent({
             }
         },
         setCurrentPage(currentPage: PageType): void {
+            this.returningFromDefinition =
+                this.currentPage === PageType.DEFINITION_CU && currentPage === PageType.VOCABULARY_CU;
             this.currentPage = currentPage;
         },
         isInDefinition(): boolean {
@@ -596,6 +603,7 @@ export default defineComponent({
             this.genericNotes = [] as string[];
             this.genericExternalLinks = [] as string[];
             this.currentPage = PageType.VOCABULARY_CU;
+            this.returningFromDefinition = false;
             // Do not reset "mode"
             this.goingToBeUpdatedDefinition = {} as Definition;
             // add/edit vocab/definition pages are served by only one route
@@ -699,6 +707,38 @@ export default defineComponent({
 </script>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    .definition-editor-enter :deep(ion-content) {
+        animation: definition-editor-enter 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    }
+
+    .vocabulary-editor-enter {
+        animation: vocabulary-editor-enter 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    }
+}
+
+@keyframes definition-editor-enter {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes vocabulary-editor-enter {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 .skeleton-tip-lines {
     display: flex;
     flex: 1;

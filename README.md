@@ -171,6 +171,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Change Log
 
+-   `10.0.2`: Subtle transitions between vocabulary and definition editors
 -   `10.0.1`: Startup skeleton
 -   `10.0.0`: Skeleton across app replacing basic spinner
 -   `9.0.2`: Uninstalled @capacitor/status-bar
@@ -309,6 +310,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Android Release Log
 
+-   `118`: `10.0.2`
 -   `117`: `10.0.1`
 -   `116`: `10.0.0`
 -   `115`: `9.0.2`
