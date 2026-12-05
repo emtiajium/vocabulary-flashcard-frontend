@@ -309,6 +309,10 @@ ion-textarea {
         box-shadow var(--duration-fast) var(--ease-standard);
 }
 
+ion-textarea.md {
+    min-height: 44px;
+}
+
 ion-textarea.has-focus {
     border-color: var(--ion-color-primary);
     box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.18);
