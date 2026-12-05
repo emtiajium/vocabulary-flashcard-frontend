@@ -171,6 +171,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Change Log
 
+-   `11.0.0` Upgrades to Ionic 9, Vue 3.5, and Vue Router 5.
 -   `10.0.2`: Subtle transitions between vocabulary and definition editors
 -   `10.0.1`: Startup skeleton
 -   `10.0.0`: Skeleton across app replacing basic spinner
@@ -310,6 +311,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Android Release Log
 
+-   `119`: `11.0.0`
 -   `118`: `10.0.2`
 -   `117`: `10.0.1`
 -   `116`: `10.0.0`

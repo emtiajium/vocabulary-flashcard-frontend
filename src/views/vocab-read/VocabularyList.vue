@@ -155,8 +155,7 @@
             </ion-fab>
 
             <settings
-                v-if="isSettingsPopoverOpened"
-                ref="VocabSettingsRef"
+                :is-popover-opened="isSettingsPopoverOpened"
                 :selected-sort="selectedSort"
                 :close-settings-popover="closeSettingsPopover"
                 :apply-settings="applySettings"
@@ -321,7 +320,6 @@ export default defineComponent({
             this.isDisabled = false;
             this.allQuietOnTheWesternFront = false;
             this.isNetworkError = false;
-            this.isSettingsPopoverOpened = false;
             // no resetting of "sort", search keyword and other settings
         },
 
@@ -556,7 +554,6 @@ export default defineComponent({
         },
 
         closeSettingsPopover(): void {
-            (this.$refs.VocabSettingsRef as InstanceType<typeof Settings>).isPopoverOpened = false;
             this.isSettingsPopoverOpened = false;
         },
 
@@ -567,10 +564,7 @@ export default defineComponent({
                 fetchFlashcard: this.fetchFlashcard,
                 vocabularySearchCoverage: this.vocabularySearchCoverage,
             };
-            if (
-                !this.isSettingsPopoverOpened &&
-                !isObjectEqual(cloneDeep(vocabSettings), (await NativeStorage.getVocabSettings()) || {})
-            ) {
+            if (!isObjectEqual(cloneDeep(vocabSettings), (await NativeStorage.getVocabSettings()) || {})) {
                 NativeStorage.setVocabSettings(cloneDeep(vocabSettings)).finally();
                 await this.refresh();
             }

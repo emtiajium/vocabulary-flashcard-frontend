@@ -250,6 +250,7 @@
                     :is-open="isInfoModalOpened"
                     :initial-breakpoint="0.4"
                     :breakpoints="[0, 0.4, 0.7, 0.9]"
+                    handle-behavior="none"
                     @willDismiss="isInfoModalOpened = false"
                 >
                     <div class="info-sheet">
@@ -271,6 +272,7 @@
                     :is-open="isCompletionModalOpened"
                     :initial-breakpoint="0.6"
                     :breakpoints="[0, 0.6, 0.85, 1]"
+                    handle-behavior="none"
                     @willDismiss="isCompletionModalOpened = false"
                 >
                     <div class="completion-content">

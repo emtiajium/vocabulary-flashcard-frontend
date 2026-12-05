@@ -105,23 +105,21 @@ const router = createRouter({
     routes,
 });
 
-router.beforeEach(async (to, from, next): Promise<void> => {
+router.beforeEach(async (to, from): Promise<true | string> => {
     const isValidRoute = includes(map(routes, 'name'), to.name);
     const isPublicRoute = includes(Object.values(PublicRoute), to.name);
     const isAuthenticated = await NativeStorage.isAuthenticated();
     if (isPublicRoute) {
-        next();
-    } else if (!isValidRoute || (!isAuthenticated && to.name !== Route.SignIn)) {
-        next(`/sign-in`);
-    } else if (!isAuthenticated && to.name === Route.SignIn) {
-        next();
-    } else if (!includes([Route.AddVocabulary, Route.EditVocabulary], from.name)) {
+        return true;
+    }
+    if (!isValidRoute || (!isAuthenticated && to.name !== Route.SignIn)) {
+        return '/sign-in';
+    }
+    if (isAuthenticated && !includes([Route.AddVocabulary, Route.EditVocabulary], from.name)) {
         // do not need to wait for the response
         NativeStorage.setShouldReloadVocabularies(false).finally();
-        next();
-    } else {
-        next();
     }
+    return true;
 });
 
 export default router;

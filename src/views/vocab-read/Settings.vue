@@ -5,7 +5,7 @@
         role="dialog"
         aria-label="Settings"
         :is-open="isPopoverOpened"
-        @didDismiss="closeSettingsPopover"
+        @didDismiss="onDismissed"
         class="settings-popover"
     >
         <ion-content class="settings-container">
@@ -138,7 +138,7 @@ export default defineComponent({
     },
     data() {
         return {
-            isPopoverOpened: true,
+            shouldApplySettings: false,
             faTimesCircle,
             sortingOptions: {
                 createdAt_DESC: 'Date created (newest first)',
@@ -159,10 +159,11 @@ export default defineComponent({
                 linkerWords: { label: 'Relatable word', isDisabled: false },
                 genericNotes: { label: 'Generic note', isDisabled: false },
             },
-            innerVocabularySearchCoverage: this.vocabularySearchCoverage,
+            innerVocabularySearchCoverage: { ...this.vocabularySearchCoverage },
         };
     },
     props: [
+        'isPopoverOpened',
         'selectedSort',
         'closeSettingsPopover',
         'onChangeSort',
@@ -174,16 +175,33 @@ export default defineComponent({
         'vocabularySearchCoverage',
         'onChangeSearchingCoverage',
     ],
-    mounted() {
-        this.setCurrentSettings();
+    watch: {
+        isPopoverOpened(isOpen: boolean): void {
+            if (isOpen) {
+                this.innerSelectedSort = this.selectedSort;
+                this.innerFetchNotHavingDefinitionOnly = this.fetchNotHavingDefinitionOnly;
+                this.innerFetchFlashcard = this.fetchFlashcard;
+                this.innerVocabularySearchCoverage = { ...this.vocabularySearchCoverage };
+            }
+        },
     },
     methods: {
-        async onApplyingSettings(): Promise<void> {
+        onApplyingSettings(): void {
+            this.shouldApplySettings = true;
+            this.closeSettingsPopover();
+        },
+
+        async onDismissed(): Promise<void> {
+            this.closeSettingsPopover();
+            if (!this.shouldApplySettings) {
+                return;
+            }
+
+            this.shouldApplySettings = false;
             this.onChangeSort(this.innerSelectedSort);
             this.onChangeFetchNotHavingDefinitionOnly(this.innerFetchNotHavingDefinitionOnly);
             this.onChangeFetchFlashcard(this.innerFetchFlashcard);
             this.onChangeSearchingCoverage(this.innerVocabularySearchCoverage);
-            this.closeSettingsPopover();
             await this.applySettings();
         },
 
@@ -200,15 +218,6 @@ export default defineComponent({
 
         setSearchingOption(property: string, isChecked: boolean): void {
             this.innerVocabularySearchCoverage[property] = isChecked;
-        },
-
-        setCurrentSettings(): void {
-            this.setSelectedSortingOption(this.selectedSort);
-            this.setSelectedFiltering('innerFetchNotHavingDefinitionOnly', this.fetchNotHavingDefinitionOnly);
-            this.setSelectedFiltering('innerFetchFlashcard', this.fetchFlashcard);
-            Object.keys(this.vocabularySearchCoverage).forEach((key) => {
-                this.setSearchingOption(key, this.vocabularySearchCoverage[key]);
-            });
         },
     },
 });
