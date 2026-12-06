@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { shallowMount, VueWrapper } from '@vue/test-utils';
+import { flushPromises, shallowMount, VueWrapper } from '@vue/test-utils';
 import GuessingGame from '@/views/vocab-read/GuessingGame.vue';
 import NativeStorage from '@/utils/NativeStorage';
 import HttpHandler from '@/utils/HttpHandler';
@@ -262,6 +262,31 @@ describe('Guessing game view (integration)', () => {
             await answer(wrapper, 0, 'Acumen');
             expect(vm(wrapper).scorePulseKey).toBe(1);
         });
+    });
+
+    it('SHOULD clear and refocus the current answer without scrolling after an earlier word is solved', async () => {
+        const [solved, current] = vocabularies();
+        const wrapper = await mountView([
+            { ...solved, isCorrect: true },
+            current,
+            { meaning: 'A third word', word: 'Third' },
+        ]);
+        vm(wrapper).onSlideChange(1);
+        vm(wrapper).onGivingAnswer('Unfinished answer', 1);
+        await wrapper.vm.$nextTick();
+
+        const [currentField, laterField] = wrapper.findAll('.game-answer__field');
+        const focus = jest.fn();
+        const getLaterInput = jest.fn();
+        Object.assign(currentField.element, { getInputElement: jest.fn().mockResolvedValue({ focus }) });
+        Object.assign(laterField.element, { getInputElement: getLaterInput, setFocus: getLaterInput });
+
+        await wrapper.get('button[aria-label="Clear your answer for word 2"]').trigger('click');
+        await flushPromises();
+
+        expect(vm(wrapper).givenAnswers[1]).toBe('');
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(getLaterInput).not.toHaveBeenCalled();
     });
 
     describe('WHEN a word is left unanswered', () => {
