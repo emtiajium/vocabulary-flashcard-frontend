@@ -1,7 +1,7 @@
 import { Device } from '@capacitor/device';
 import { App } from '@capacitor/app';
 import { isBoolean, isString } from 'lodash';
-import { version as packageVersion } from '../../package.json';
+import packageInfo from '../../package.json';
 
 export default class Platform {
     private static isPlatformAndroid: null | boolean = null;
@@ -43,7 +43,7 @@ export default class Platform {
             versionCode = build;
             version = androidVersion;
         } else {
-            version = packageVersion;
+            version = packageInfo.version;
             versionCode = 'NA';
         }
 

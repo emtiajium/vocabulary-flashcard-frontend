@@ -95,7 +95,7 @@
                                                     :class="{ 'game-answer__clear--hidden': !hasDraft(index) }"
                                                     :aria-label="`Clear your answer for word ${index + 1}`"
                                                     @pointerdown.prevent
-                                                    @click="clearAnswer(index)"
+                                                    @click="clearAnswer(index, $event)"
                                                 >
                                                     <font-awesome-icon :icon="clearIcon" aria-hidden="true" />
                                                 </button>
@@ -250,6 +250,7 @@
                     :is-open="isInfoModalOpened"
                     :initial-breakpoint="0.4"
                     :breakpoints="[0, 0.4, 0.7, 0.9]"
+                    handle-behavior="none"
                     @willDismiss="isInfoModalOpened = false"
                 >
                     <div class="info-sheet">
@@ -271,6 +272,7 @@
                     :is-open="isCompletionModalOpened"
                     :initial-breakpoint="0.6"
                     :breakpoints="[0, 0.6, 0.85, 1]"
+                    handle-behavior="none"
                     @willDismiss="isCompletionModalOpened = false"
                 >
                     <div class="completion-content">
@@ -305,6 +307,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { IonPage, IonContent, IonTextarea, IonButton, IonChip, IonModal } from '@ionic/vue';
+import type { Components } from '@ionic/core/components';
 import FirecrackerHeader from '@/views/shared/FirecrackerHeader.vue';
 import SkeletonText from '@/views/shared/SkeletonText.vue';
 import LottieAnimation from '@/media/LottieAnimation.vue';
@@ -551,24 +554,16 @@ export default defineComponent({
             return Boolean(this.givenAnswers[index]?.trim());
         },
 
-        /**
-         * Clears the word in one go. The field is bound to `givenAnswers`, and
-         * `ion-textarea` writes a changed value straight to its native textarea, so
-         * emptying the draft is enough to empty the field.
-         *
-         * The browser blurs the field as soon as another element is pressed, for a
-         * touch as much as a mouse, and preventing `pointerdown` only stops the
-         * button taking focus — it does not stop that blur. So the caret is put back
-         * explicitly: the reason to clear is to type the word again.
-         */
-        clearAnswer(index: number): void {
+        async clearAnswer(index: number, event: MouseEvent): Promise<void> {
+            // Correctly guessed slides have no textarea, so find the field next to the button.
+            const button = event.currentTarget as HTMLButtonElement;
+            const field = button.parentElement?.querySelector<HTMLElement & Components.IonTextarea>(
+                '.game-answer__field',
+            );
             this.givenAnswers[index] = '';
-            this.$nextTick(() => {
-                const fields = (this.$el as HTMLElement).querySelectorAll<HTMLElement & { setFocus?: () => void }>(
-                    '.game-answer__field',
-                );
-                fields[index]?.setFocus?.();
-            });
+            const input = await field?.getInputElement();
+            // Keep the carousel aligned while putting the caret back in the cleared field.
+            input?.focus({ preventScroll: true });
         },
 
         reveal(index: number): void {
