@@ -311,7 +311,6 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Android Release Log
 
--   `119`: `11.0.0`
 -   `118`: `10.0.2`
 -   `117`: `10.0.1`
 -   `116`: `10.0.0`
