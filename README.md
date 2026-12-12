@@ -80,20 +80,6 @@
 
 ➜ Favicon: Visit [here](https://realfavicongenerator.net/)
 
-## Production web bundle
-
-| Metric                                               | Baseline (`d51b5da`) | Optimized |
-| ---------------------------------------------------- | -------------------: | --------: |
-| Webpack app entry point, uncompressed JS and CSS     |             2.98 MiB |  1.01 MiB |
-| Cold-cache JS transferred, signed-out startup        |            839.6 KiB | 391.4 KiB |
-| Cold-cache JS transferred, signed-in vocabulary list |            793.1 KiB | 332.8 KiB |
-
-Both production builds were measured in fresh Chromium contexts opening `/` on a local gzip server. The signed-in case seeded the local session flag and used fixture API responses. The transfer figures sum Resource Timing `transferSize` for first-party JavaScript through network idle, including startup route chunks and response headers. Google Identity Services and other third-party requests were excluded from the measurement.
-
-Webpack performance warnings are enabled. The 941 KiB shared vendor chunk is the only file above the 244 KiB asset limit. The 1.01 MiB app entry point also exceeds the entry point limit.
-
-The build ships one 1.1 KiB WOFF2 subset for the external-link and email icons. The 256 × 256 lossless Oxford WebP is 52.4 KiB, compared with 259.1 KiB for the original 512 × 512 PNG and 88.3 KiB for a resized PNG.
-
 ## Deploy the web app to the Google Firebase Hosting
 
 ➜ Install [Firebase CLI](https://firebase.google.com/docs/cli)
