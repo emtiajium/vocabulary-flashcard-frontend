@@ -1,9 +1,6 @@
 package com.emtiajium.firecracker.collaborative.vocab.practice;
 
 import android.content.res.Configuration;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import ee.forgr.capacitor.social.login.GoogleProvider;
 import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
@@ -11,6 +8,7 @@ import com.getcapacitor.PluginHandle;
 import com.getcapacitor.Plugin;
 import android.content.Intent;
 import android.util.Log;
+import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
@@ -22,23 +20,16 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     }
 
     private void toggleTheme(Configuration configuration) {
-        try {
-            WebView mainWebView = findViewById(com.getcapacitor.android.R.id.webview);
-            mainWebView.setWebViewClient(new WebViewClient());
-            WebSettings webSettings = mainWebView.getSettings();
-            webSettings.setJavaScriptEnabled(true);
+        Bridge bridge = getBridge();
+        if (bridge == null) {
+            return;
+        }
 
-            String themeHandler = "";
-
-            if (configuration.uiMode == 33) {
-                themeHandler = "setDarkMode();";
-            } else if (configuration.uiMode == 17) {
-                themeHandler = "setLightMode();";
-            }
-
-            mainWebView.evaluateJavascript(themeHandler, null);
-        } catch (Exception exception) {
-            // do nothing
+        int nightMode = configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (nightMode == Configuration.UI_MODE_NIGHT_YES) {
+            bridge.eval("window.setDarkMode?.()", null);
+        } else if (nightMode == Configuration.UI_MODE_NIGHT_NO) {
+            bridge.eval("window.setLightMode?.()", null);
         }
     }
 
