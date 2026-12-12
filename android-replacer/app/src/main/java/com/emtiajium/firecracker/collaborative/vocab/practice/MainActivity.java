@@ -1,6 +1,11 @@
 package com.emtiajium.firecracker.collaborative.vocab.practice;
 
 import android.content.res.Configuration;
+import android.os.Bundle;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
 import ee.forgr.capacitor.social.login.GoogleProvider;
 import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
@@ -12,6 +17,24 @@ import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SystemThemePlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+
+    @CapacitorPlugin(name = "SystemTheme")
+    public static class SystemThemePlugin extends Plugin {
+        @PluginMethod
+        public void getTheme(PluginCall call) {
+            int nightMode = getContext().getApplicationContext().getResources()
+                .getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            JSObject result = new JSObject();
+            result.put("dark", nightMode == Configuration.UI_MODE_NIGHT_YES);
+            call.resolve(result);
+        }
+    }
 
     @Override
     public void onConfigurationChanged(Configuration configuration) {
