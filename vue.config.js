@@ -30,8 +30,5 @@ if (process.env.NODE_ENV === 'development') {
 module.exports = defineConfig({
     lintOnSave: 'warning',
     transpileDependencies: false,
-    chainWebpack(config) {
-        config.module.rule('fonts').set('type', 'asset/resource');
-    },
     devServer,
 });
