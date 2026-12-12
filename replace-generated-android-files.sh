@@ -42,3 +42,23 @@ cp ./android-replacer/android/gradle.properties ./android/gradle.properties
 cp ./android-replacer/android/variables.gradle ./android/variables.gradle
 # Gradle
 cp ./android-replacer/gradle/wrapper/gradle-wrapper.properties ./android/gradle/wrapper/gradle-wrapper.properties
+
+# Capacitor generates this repository for Cordova plugins with local Android libraries.
+node <<'NODE'
+const { existsSync, readFileSync, readdirSync, writeFileSync } = require('node:fs');
+const modulePath = './android/capacitor-cordova-android-plugins';
+const file = `${modulePath}/build.gradle`;
+const hasLocalLibraries = ['src/main/libs', 'libs'].some((dir) => {
+    const directory = `${modulePath}/${dir}`;
+    return existsSync(directory) && readdirSync(directory).some((file) => /\.(aar|jar)$/i.test(file));
+});
+
+if (existsSync(file) && !hasLocalLibraries) {
+    const contents = readFileSync(file, 'utf8');
+    const repository = /^[ \t]*flatDir\s*\{\s*dirs 'src\/main\/libs', 'libs'\s*\}[ \t]*\r?\n/m;
+    const updated = contents.replace(repository, '');
+    if (updated !== contents) {
+        writeFileSync(file, updated);
+    }
+}
+NODE
