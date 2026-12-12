@@ -171,6 +171,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Change Log
 
+-   `11.0.3`: Fixed Android dark mode on cold launch by detecting the system theme before rendering the app.
 -   `11.0.2`: Upgraded the Android build to AGP 9.0.1 and Gradle 9.1.0, removed the legacy ProGuard and unused repository warnings, and improved Android theme switching through the Capacitor bridge.
 -   `11.0.1`: Reduced the web bundle, simplified Android Google sign-in, and enabled R8 and resource shrinking for Android releases.
 -   `11.0.0` Upgrades to Ionic 9, Vue 3.5, and Vue Router 5.
@@ -313,6 +314,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Android Release Log
 
+-   `121`: `11.0.3`
 -   `120`: `11.0.2`
 -   `119`: `11.0.1`
 -   `118`: `10.0.2`
