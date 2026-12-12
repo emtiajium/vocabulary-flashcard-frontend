@@ -90,8 +90,7 @@ async function captureScreen(browser, device, screen) {
         reducedMotion: 'reduce',
     });
 
-    // The app calls window.google.accounts.id.initialize() on load. Stub it so
-    // the screenshots never depend on Google's servers.
+    // Stub Google Identity Services so the screenshots never depend on Google's servers.
     await context.addInitScript(() => {
         window.google = {
             accounts: {

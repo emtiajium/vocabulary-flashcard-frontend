@@ -1,20 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
-import Home from '@/views/kick-off/Home.vue';
-import AddVocabulary from '@/views/vocab-upsert/AddVocabulary.vue';
-import SignIn from '@/views/kick-off/SignIn.vue';
-import Cohort from '@/views/cohort/Cohort.vue';
-import VocabularyList from '@/views/vocab-read/VocabularyList.vue';
 import Route, { PublicRoute } from '@/domains/Route';
 import NativeStorage from '@/utils/NativeStorage';
-import DictionaryPage from '@/views/vocab-read/DictionaryPage.vue';
-import LeitnerSystems from '@/views/leitner-systems/LeitnerSystems.vue';
-import LeitnerBoxItems from '@/views/leitner-systems/LeitnerBoxItems.vue';
-import PrivacyPolicy from '@/views/privacy-policy/PrivacyPolicy.vue';
-import LinkerWord from '@/views/vocab-read/LinkerWord.vue';
-import VocabularyDetailsPage from '@/views/vocab-read/VocabularyDetailsPage.vue';
-import Deletion from '@/views/kick-the-bucket/Deletion.vue';
-import GuessingGame from '@/views/vocab-read/GuessingGame.vue';
 import { includes, map } from 'lodash';
 
 const routes: RouteRecordRaw[] = [
@@ -26,12 +13,12 @@ const routes: RouteRecordRaw[] = [
     {
         path: '/home',
         name: Route.Home,
-        component: Home,
+        component: () => import('@/views/kick-off/Home.vue'),
     },
     {
         path: '/sign-in',
         name: Route.SignIn,
-        component: SignIn,
+        component: () => import('@/views/kick-off/SignIn.vue'),
     },
     {
         path: '/authenticated-home',
@@ -41,62 +28,62 @@ const routes: RouteRecordRaw[] = [
     {
         path: '/vocabularies',
         name: Route.Vocabularies,
-        component: VocabularyList,
+        component: () => import('@/views/vocab-read/VocabularyList.vue'),
     },
     {
         path: '/vocabulary/create',
         name: Route.AddVocabulary,
-        component: AddVocabulary,
+        component: () => import('@/views/vocab-upsert/AddVocabulary.vue'),
     },
     {
         path: '/vocabulary/update/:id',
         name: Route.EditVocabulary,
-        component: AddVocabulary,
+        component: () => import('@/views/vocab-upsert/AddVocabulary.vue'),
     },
     {
         path: '/vocabulary/read/:id/:word/:disableInsertingIntoLeitnerBox',
         name: Route.DisplayVocabulary,
-        component: VocabularyDetailsPage,
+        component: () => import('@/views/vocab-read/VocabularyDetailsPage.vue'),
     },
     {
         path: '/linker-words/:word',
         name: Route.LinkerWord,
-        component: LinkerWord,
+        component: () => import('@/views/vocab-read/LinkerWord.vue'),
     },
     {
         path: '/dictionary/:word',
         name: Route.Dictionary,
-        component: DictionaryPage,
+        component: () => import('@/views/vocab-read/DictionaryPage.vue'),
     },
     {
         path: '/cohort/read',
         name: Route.DisplayCohort,
-        component: Cohort,
+        component: () => import('@/views/cohort/Cohort.vue'),
     },
     {
         path: '/leitner-systems',
         name: Route.LeitnerSystems,
-        component: LeitnerSystems,
+        component: () => import('@/views/leitner-systems/LeitnerSystems.vue'),
     },
     {
         path: '/leitner-box/items/:box/:count',
         name: Route.LeitnerBoxItems,
-        component: LeitnerBoxItems,
+        component: () => import('@/views/leitner-systems/LeitnerBoxItems.vue'),
     },
     {
         path: '/guessing-game',
         name: Route.GuessingGame,
-        component: GuessingGame,
+        component: () => import('@/views/vocab-read/GuessingGame.vue'),
     },
     {
         path: '/privacy-policy',
         name: Route.PrivacyPolicy,
-        component: PrivacyPolicy,
+        component: () => import('@/views/privacy-policy/PrivacyPolicy.vue'),
     },
     {
         path: '/goodbye',
         name: Route.Deletion,
-        component: Deletion,
+        component: () => import('@/views/kick-the-bucket/Deletion.vue'),
     },
 ];
 

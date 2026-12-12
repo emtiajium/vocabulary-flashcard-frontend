@@ -1,9 +1,1 @@
 @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
-
-@font-face {
-    /* gonna give a new name <original-name><space>Firecracker */
-    font-family: 'Font Awesome 6 Solid Firecracker';
-    font-style: normal;
-    font-weight: 900;
-    src: url('/public/assets/fonts/Font Awesome 6 Free-Solid-900.otf') format('woff2');
-}

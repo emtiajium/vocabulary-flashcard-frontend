@@ -27,25 +27,27 @@
                             <div class="swiper-slide">
                                 <div class="display-flex ion-justify-content-center">
                                     <div>
-                                        <!-- The replica is decorative: the control is this wrapper, which
-                                             already owned the click. Space and Enter activate it too, and
-                                             Space's default is prevented so it cannot scroll the slides. -->
-                                        <div
-                                            v-if="isAndroid"
-                                            class="display-flex ion-justify-content-center"
-                                            role="button"
-                                            tabindex="0"
-                                            aria-label="Continue with Google"
-                                            @click="handleClick"
-                                            @keydown.enter.prevent="handleClick"
-                                            @keydown.space.prevent="handleClick"
-                                        >
-                                            <continue-with-google />
+                                        <div v-if="isAndroid" class="display-flex ion-justify-content-center">
+                                            <ion-button
+                                                class="android-google-sign-in"
+                                                color="primary"
+                                                fill="solid"
+                                                @click="handleClick()"
+                                            >
+                                                <font-awesome-icon
+                                                    :icon="faGoogle"
+                                                    slot="start"
+                                                    class="google-sign-in-icon"
+                                                    aria-hidden="true"
+                                                />
+                                                Continue with Google
+                                            </ion-button>
                                         </div>
 
                                         <div
                                             v-show="!isAndroid"
                                             id="google-sign-in"
+                                            ref="googleSignIn"
                                             class="display-flex ion-justify-content-center"
                                         ></div>
 
@@ -85,21 +87,21 @@
 </template>
 
 <script lang="ts">
-import { IonContent, IonPage, IonCardSubtitle, IonRow, useBackButton, IonCol } from '@ionic/vue';
+import { IonButton, IonContent, IonPage, IonCardSubtitle, IonRow, useBackButton, IonCol } from '@ionic/vue';
 import { defineComponent } from 'vue';
 import GoogleAuthentication from '@/utils/GoogleAuthentication';
 import User from '@/domains/User';
 import HttpHandler from '@/utils/HttpHandler';
 import Toast from '@/utils/Toast';
 import NativeStorage from '@/utils/NativeStorage';
-import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 import MessageDB from '@/utils/MessageDB';
 import BackButtonHandlerPriority from '@/domains/BackButtonHandlerPriority';
 import { App } from '@capacitor/app';
 import Alert from '@/utils/Alert';
 import Intro from '@/views/kick-off/Intro.vue';
 import Platform from '@/utils/Platform';
-import ContinueWithGoogle from '@/views/kick-off/ContinueWithGoogle.vue';
+import { faGoogle } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { FirecrackerError } from '@/domains/FirecrackerError';
 import Swiper from 'swiper';
 import { Pagination } from 'swiper/modules';
@@ -108,8 +110,9 @@ export default defineComponent({
     name: 'SignIn',
     components: {
         IonCol,
-        ContinueWithGoogle,
+        FontAwesomeIcon,
         Intro,
+        IonButton,
         IonContent,
         IonPage,
         IonRow,
@@ -122,8 +125,14 @@ export default defineComponent({
     },
     async ionViewDidEnter() {
         this.initSwiper();
-        await GoogleAuthentication.load('google-sign-in', this.handleClick);
-        this.loadGetItOnGooglePlay().finally();
+        this.isAndroid = await Platform.isAndroid();
+        if (!this.isAndroid) {
+            try {
+                await GoogleAuthentication.loadWebButton(this.$refs.googleSignIn as HTMLElement, this.handleClick);
+            } catch {
+                await Toast.present(MessageDB.networkError, 'error');
+            }
+        }
     },
     data() {
         return {
@@ -150,9 +159,9 @@ export default defineComponent({
         },
 
         // eslint-disable-next-line consistent-return
-        async handleClick(): Promise<void> {
+        async handleClick(idToken?: string): Promise<void> {
             if (await this.isGoodbye()) {
-                return this.handleSignIn();
+                return this.handleSignIn(idToken);
             }
 
             await Alert.presentConfirm({
@@ -160,7 +169,7 @@ export default defineComponent({
                 confirmLabel: 'Proceed',
                 cancelLabel: 'Deny',
                 onConfirm: () => {
-                    return this.handleSignIn();
+                    return this.handleSignIn(idToken);
                 },
                 onCancel: async () => {
                     if (!this.isAndroid) {
@@ -170,19 +179,15 @@ export default defineComponent({
             });
         },
 
-        async handleSignIn(): Promise<void> {
+        async handleSignIn(webIdToken?: string): Promise<void> {
             try {
-                if (this.isAndroid) {
-                    await GoogleAuthentication.androidSignIn();
+                const idToken = this.isAndroid ? await GoogleAuthentication.androidSignIn() : webIdToken;
+                if (!idToken) {
+                    throw new Error('Google did not return an ID token');
                 }
-                if (await this.isGoodbye()) {
-                    await this.$router.replace('/goodbye');
-                } else {
-                    const { currentIdToken } = GoogleAuthentication;
-                    await this.persistUser(currentIdToken);
-                    await NativeStorage.setIsAuthenticated(true);
-                    await this.$router.replace('/authenticated-home');
-                }
+                await this.persistUser(idToken);
+                await NativeStorage.setIsAuthenticated(true);
+                await this.$router.replace((await this.isGoodbye()) ? '/goodbye' : '/authenticated-home');
             } catch (error) {
                 if (
                     (error as FirecrackerError).error &&
@@ -199,10 +204,6 @@ export default defineComponent({
             await HttpHandler.post<{ idToken: string }, User>(`/v1/users`, { idToken });
         },
 
-        async loadGetItOnGooglePlay(): Promise<void> {
-            this.isAndroid = await Platform.isAndroid();
-        },
-
         async isGoodbye(): Promise<boolean> {
             return (await NativeStorage.getGoodBye()) === 'okay!';
         },
@@ -211,6 +212,23 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.android-google-sign-in {
+    --background-focused-opacity: 0;
+    --background-hover-opacity: 0.05;
+    min-height: var(--touch-target);
+}
+
+.android-google-sign-in::part(native):focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+}
+
+.google-sign-in-icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    margin-inline-end: var(--space-xs);
+}
+
 .google-play-container {
     padding-top: calc(var(--ion-padding) * 6);
 }
