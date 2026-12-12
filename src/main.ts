@@ -21,8 +21,8 @@ async function bootstrap(): Promise<void> {
         .use(router);
 
     await router.isReady();
+    await initTheme();
     app.mount('#app');
-    initTheme().finally();
 }
 
 bootstrap();

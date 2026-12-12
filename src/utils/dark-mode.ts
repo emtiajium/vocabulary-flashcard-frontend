@@ -1,4 +1,4 @@
-import { ThemeDetection } from '@ionic-native/theme-detection';
+import { registerPlugin } from '@capacitor/core';
 import Platform from '@/utils/Platform';
 import { EdgeToEdge } from '@capawesome/capacitor-android-edge-to-edge-support';
 
@@ -8,6 +8,8 @@ declare global {
         setDarkMode: () => void;
     }
 }
+
+const SystemTheme = registerPlugin<{ getTheme(): Promise<{ dark: boolean }> }>('SystemTheme');
 
 let isAndroid = true;
 
@@ -55,23 +57,15 @@ export async function setThemeBasedOnSystem(): Promise<void> {
         isAndroid = await Platform.isAndroid();
 
         if (isAndroid) {
-            const { value: isAvailable } = await ThemeDetection.isAvailable();
-
-            if (isAvailable) {
-                const { value: isDarkModeEnabled } = await ThemeDetection.isDarkModeEnabled();
-
-                if (isDarkModeEnabled) {
-                    setDarkMode();
-                } else {
-                    setLightMode();
-                }
-            }
+            const { dark } = await SystemTheme.getTheme();
+            setThemeMode(dark ? 'dark' : 'light');
         } else {
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
             setThemeMode(prefersDark.matches ? 'dark' : 'light');
         }
-    } catch {
-        setLightMode();
+    } catch (error) {
+        console.error('Unable to detect system theme', error);
+        setThemeMode(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     }
 }
 
