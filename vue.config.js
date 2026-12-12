@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 const { readFileSync } = require('fs');
 const { defineConfig } = require('@vue/cli-service');
-// eslint-disable-next-line import/no-extraneous-dependencies
-const NodePolyfillPlugin = require('node-polyfill-webpack-plugin');
 
 let devServer = {};
 
@@ -32,17 +30,8 @@ if (process.env.NODE_ENV === 'development') {
 module.exports = defineConfig({
     lintOnSave: 'warning',
     transpileDependencies: false,
-    configureWebpack: {
-        plugins: [new NodePolyfillPlugin()],
-        resolve: {
-            fallback: {
-                // https://webpack.js.org/configuration/resolve/
-                fs: false,
-                net: false,
-                tls: false,
-                child_process: false,
-            },
-        },
+    chainWebpack(config) {
+        config.module.rule('fonts').set('type', 'asset/resource');
     },
     devServer,
 });

@@ -48,7 +48,7 @@
                     class="transparent"
                 >
                     <ion-card-content class="display-flex ion-justify-content-center ion-padding">
-                        <img src="/assets/icon/oxford.png" alt="Oxford Dictionary" class="dictionary-logo-extra" />
+                        <img src="/assets/icon/oxford.webp" alt="Oxford Dictionary" class="dictionary-logo-extra" />
                     </ion-card-content>
                 </ion-card>
             </ion-col>

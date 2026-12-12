@@ -36,9 +36,9 @@
                                             role="button"
                                             tabindex="0"
                                             aria-label="Continue with Google"
-                                            @click="handleClick"
-                                            @keydown.enter.prevent="handleClick"
-                                            @keydown.space.prevent="handleClick"
+                                            @click="handleClick()"
+                                            @keydown.enter.prevent="handleClick()"
+                                            @keydown.space.prevent="handleClick()"
                                         >
                                             <continue-with-google />
                                         </div>
@@ -46,6 +46,7 @@
                                         <div
                                             v-show="!isAndroid"
                                             id="google-sign-in"
+                                            ref="googleSignIn"
                                             class="display-flex ion-justify-content-center"
                                         ></div>
 
@@ -122,8 +123,14 @@ export default defineComponent({
     },
     async ionViewDidEnter() {
         this.initSwiper();
-        await GoogleAuthentication.load('google-sign-in', this.handleClick);
-        this.loadGetItOnGooglePlay().finally();
+        this.isAndroid = await Platform.isAndroid();
+        if (!this.isAndroid) {
+            try {
+                await GoogleAuthentication.loadWebButton(this.$refs.googleSignIn as HTMLElement, this.handleClick);
+            } catch {
+                await Toast.present(MessageDB.networkError, 'error');
+            }
+        }
     },
     data() {
         return {
@@ -150,9 +157,9 @@ export default defineComponent({
         },
 
         // eslint-disable-next-line consistent-return
-        async handleClick(): Promise<void> {
+        async handleClick(idToken?: string): Promise<void> {
             if (await this.isGoodbye()) {
-                return this.handleSignIn();
+                return this.handleSignIn(idToken);
             }
 
             await Alert.presentConfirm({
@@ -160,7 +167,7 @@ export default defineComponent({
                 confirmLabel: 'Proceed',
                 cancelLabel: 'Deny',
                 onConfirm: () => {
-                    return this.handleSignIn();
+                    return this.handleSignIn(idToken);
                 },
                 onCancel: async () => {
                     if (!this.isAndroid) {
@@ -170,19 +177,15 @@ export default defineComponent({
             });
         },
 
-        async handleSignIn(): Promise<void> {
+        async handleSignIn(webIdToken?: string): Promise<void> {
             try {
-                if (this.isAndroid) {
-                    await GoogleAuthentication.androidSignIn();
+                const idToken = this.isAndroid ? await GoogleAuthentication.androidSignIn() : webIdToken;
+                if (!idToken) {
+                    throw new Error('Google did not return an ID token');
                 }
-                if (await this.isGoodbye()) {
-                    await this.$router.replace('/goodbye');
-                } else {
-                    const { currentIdToken } = GoogleAuthentication;
-                    await this.persistUser(currentIdToken);
-                    await NativeStorage.setIsAuthenticated(true);
-                    await this.$router.replace('/authenticated-home');
-                }
+                await this.persistUser(idToken);
+                await NativeStorage.setIsAuthenticated(true);
+                await this.$router.replace((await this.isGoodbye()) ? '/goodbye' : '/authenticated-home');
             } catch (error) {
                 if (
                     (error as FirecrackerError).error &&
@@ -197,10 +200,6 @@ export default defineComponent({
 
         async persistUser(idToken: string): Promise<void> {
             await HttpHandler.post<{ idToken: string }, User>(`/v1/users`, { idToken });
-        },
-
-        async loadGetItOnGooglePlay(): Promise<void> {
-            this.isAndroid = await Platform.isAndroid();
         },
 
         async isGoodbye(): Promise<boolean> {

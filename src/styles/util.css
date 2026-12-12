@@ -1,12 +1,14 @@
 .link-container > a:after {
-    font-family: 'Font Awesome 6 Solid Firecracker';
+    font-family: 'Firecracker Icons';
+    font-weight: 900;
     content: '\f35d'; /* faExternalLinkAlt */
     padding-left: calc(var(--ion-padding) / 2);
     color: var(--ion-color-primary);
 }
 
 .email-container > a:after {
-    font-family: 'Font Awesome 6 Solid Firecracker';
+    font-family: 'Firecracker Icons';
+    font-weight: 900;
     content: '\f0e0'; /* faEnvelope */
     padding-left: calc(var(--ion-padding) / 2);
     color: var(--ion-color-primary);
