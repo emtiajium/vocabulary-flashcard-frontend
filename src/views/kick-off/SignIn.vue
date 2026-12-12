@@ -27,20 +27,21 @@
                             <div class="swiper-slide">
                                 <div class="display-flex ion-justify-content-center">
                                     <div>
-                                        <!-- The replica is decorative: the control is this wrapper, which
-                                             already owned the click. Space and Enter activate it too, and
-                                             Space's default is prevented so it cannot scroll the slides. -->
-                                        <div
-                                            v-if="isAndroid"
-                                            class="display-flex ion-justify-content-center"
-                                            role="button"
-                                            tabindex="0"
-                                            aria-label="Continue with Google"
-                                            @click="handleClick()"
-                                            @keydown.enter.prevent="handleClick()"
-                                            @keydown.space.prevent="handleClick()"
-                                        >
-                                            <continue-with-google />
+                                        <div v-if="isAndroid" class="display-flex ion-justify-content-center">
+                                            <ion-button
+                                                class="android-google-sign-in"
+                                                color="primary"
+                                                fill="solid"
+                                                @click="handleClick()"
+                                            >
+                                                <font-awesome-icon
+                                                    :icon="faGoogle"
+                                                    slot="start"
+                                                    class="google-sign-in-icon"
+                                                    aria-hidden="true"
+                                                />
+                                                Continue with Google
+                                            </ion-button>
                                         </div>
 
                                         <div
@@ -86,21 +87,21 @@
 </template>
 
 <script lang="ts">
-import { IonContent, IonPage, IonCardSubtitle, IonRow, useBackButton, IonCol } from '@ionic/vue';
+import { IonButton, IonContent, IonPage, IonCardSubtitle, IonRow, useBackButton, IonCol } from '@ionic/vue';
 import { defineComponent } from 'vue';
 import GoogleAuthentication from '@/utils/GoogleAuthentication';
 import User from '@/domains/User';
 import HttpHandler from '@/utils/HttpHandler';
 import Toast from '@/utils/Toast';
 import NativeStorage from '@/utils/NativeStorage';
-import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 import MessageDB from '@/utils/MessageDB';
 import BackButtonHandlerPriority from '@/domains/BackButtonHandlerPriority';
 import { App } from '@capacitor/app';
 import Alert from '@/utils/Alert';
 import Intro from '@/views/kick-off/Intro.vue';
 import Platform from '@/utils/Platform';
-import ContinueWithGoogle from '@/views/kick-off/ContinueWithGoogle.vue';
+import { faGoogle } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { FirecrackerError } from '@/domains/FirecrackerError';
 import Swiper from 'swiper';
 import { Pagination } from 'swiper/modules';
@@ -109,8 +110,9 @@ export default defineComponent({
     name: 'SignIn',
     components: {
         IonCol,
-        ContinueWithGoogle,
+        FontAwesomeIcon,
         Intro,
+        IonButton,
         IonContent,
         IonPage,
         IonRow,
@@ -210,6 +212,23 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.android-google-sign-in {
+    --background-focused-opacity: 0;
+    --background-hover-opacity: 0.05;
+    min-height: var(--touch-target);
+}
+
+.android-google-sign-in::part(native):focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+}
+
+.google-sign-in-icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    margin-inline-end: var(--space-xs);
+}
+
 .google-play-container {
     padding-top: calc(var(--ion-padding) * 6);
 }
