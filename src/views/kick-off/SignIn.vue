@@ -100,9 +100,9 @@
                     />
                 </a>
 
-                <ion-button v-if="introSkipped" fill="clear" class="intro-reopen" @click="showIntro">
+                <button v-if="introSkipped" type="button" class="intro-reopen link-action" @click="showIntro">
                     Learn how it works
-                </ion-button>
+                </button>
             </section>
         </ion-footer>
     </ion-page>
@@ -402,8 +402,11 @@ export default defineComponent({
 }
 
 .intro-reopen {
+    background: transparent;
+    border: 0;
+    padding-inline: var(--space-sm);
     font-size: var(--text-sm);
-    --color: var(--ion-text-color-step-300);
+    cursor: pointer;
 }
 
 /* Match both platform buttons in layout while keeping Google's own

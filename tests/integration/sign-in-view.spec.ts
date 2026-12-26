@@ -107,6 +107,7 @@ describe('Sign-in onboarding', () => {
         expect(wrapper.get('#google-sign-in').element).toBe(googleButton.element);
         expect(googleButton.isVisible()).toBe(true);
 
+        expect(wrapper.get('button.intro-reopen.link-action').text()).toBe('Learn how it works');
         await wrapper.get('.intro-reopen').trigger('click');
         await flushPromises();
         expect(wrapper.get('#google-sign-in').element).toBe(googleButton.element);
@@ -130,6 +131,7 @@ describe('Sign-in onboarding', () => {
         expect(document.activeElement).toBe(wrapper.get('#sign-in-heading').element);
         expect(Alert.presentConfirm).not.toHaveBeenCalled();
 
+        expect(wrapper.get('button.intro-reopen.link-action').text()).toBe('Learn how it works');
         await wrapper.get('.intro-reopen').trigger('click');
         await flushPromises();
 
