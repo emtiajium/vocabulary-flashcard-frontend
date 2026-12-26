@@ -1,13 +1,15 @@
 @import 'util.css';
 
-a {
+a,
+.link-action {
     text-decoration: none;
     color: var(--ion-color-primary);
     font-weight: var(--font-weight-medium);
     transition: color var(--duration-fast) var(--ease-standard);
 }
 
-a:hover {
+a:hover,
+.link-action:hover {
     color: var(--ion-color-primary-tint);
 }
 
