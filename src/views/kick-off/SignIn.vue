@@ -409,8 +409,8 @@ export default defineComponent({
     cursor: pointer;
 }
 
-/* Match both platform buttons in layout while keeping Google's own
- * light/dark branding. The web iframe itself is configured through GIS. */
+/* Match both platform buttons in layout. Android inherits theme colours
+ * from the app palette; the web iframe is configured through GIS. */
 .google-sign-in-surface {
     display: flex;
     align-items: center;
@@ -420,9 +420,9 @@ export default defineComponent({
 }
 
 .android-google-sign-in {
-    --background: #ffffff;
-    --color: #1f1f1f;
-    --border-color: #747775;
+    --background: var(--app-surface-raised);
+    --color: var(--ion-text-color);
+    --border-color: var(--ion-text-color-step-450);
     --border-style: solid;
     --border-width: 1px;
     --border-radius: var(--radius-pill);
@@ -437,12 +437,6 @@ export default defineComponent({
     font-family: 'Google Sans', Roboto, var(--font-family-base);
     font-size: 14px;
     font-weight: var(--font-weight-medium);
-}
-
-:global(body.dark .android-google-sign-in) {
-    --background: #131314;
-    --color: #e3e3e3;
-    --border-color: #8e918f;
 }
 
 .android-google-sign-in::part(native):focus-visible {
