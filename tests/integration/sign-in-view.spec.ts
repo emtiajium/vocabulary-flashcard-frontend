@@ -43,8 +43,6 @@ jest.mock('swiper', () => ({
 
 jest.mock('@/views/kick-off/Intro.vue', () => ({ __esModule: true, default: { template: '<div />' } }));
 jest.mock('@capacitor/app', () => ({ App: { exitApp: jest.fn() } }));
-jest.mock('@fortawesome/vue-fontawesome', () => ({ FontAwesomeIcon: { template: '<i />' } }));
-jest.mock('@fortawesome/free-brands-svg-icons', () => ({ faGoogle: {} }));
 jest.mock('@/utils/GoogleAuthentication', () => ({
     __esModule: true,
     default: { loadWebButton: jest.fn(), androidSignIn: jest.fn(), signOut: jest.fn() },
@@ -150,6 +148,8 @@ describe('Sign-in onboarding', () => {
         expect(next.attributes('fill')).toBe('outline');
         expect(wrapper.get('.intro-skip').attributes('fill')).toBe('clear');
         expect(wrapper.get('.android-google-sign-in').attributes('fill')).toBe('solid');
+        expect(wrapper.get('.android-google-sign-in').attributes('shape')).toBe('round');
+        expect(wrapper.get('.google-sign-in-icon').attributes('src')).toBe('/assets/icon/google-g.png');
         expect(back.attributes('disabled')).toBeDefined();
         await next.trigger('click');
         expect(wrapper.get('.intro-progress').text()).toBe('2 of 4');

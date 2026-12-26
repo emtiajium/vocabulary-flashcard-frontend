@@ -66,24 +66,20 @@
                     {{ introSkipped ? 'Firecracker Vocabulary Flashcards' : 'Get started' }}
                 </h1>
                 <p v-if="introSkipped" class="sign-in-tagline">Learn words. Remember them for longer.</p>
-                <div v-if="isAndroid" class="display-flex ion-justify-content-center">
-                    <ion-button class="android-google-sign-in" color="primary" fill="solid" @click="handleClick()">
-                        <font-awesome-icon
-                            :icon="faGoogle"
-                            slot="start"
+                <div v-if="isAndroid" class="google-sign-in-surface">
+                    <ion-button class="android-google-sign-in" fill="solid" shape="round" @click="handleClick()">
+                        <img
+                            src="/assets/icon/google-g.png"
+                            alt=""
                             class="google-sign-in-icon"
+                            slot="start"
                             aria-hidden="true"
                         />
                         Continue with Google
                     </ion-button>
                 </div>
 
-                <div
-                    v-show="!isAndroid"
-                    id="google-sign-in"
-                    ref="googleSignIn"
-                    class="display-flex ion-justify-content-center"
-                ></div>
+                <div v-show="!isAndroid" id="google-sign-in" ref="googleSignIn" class="google-sign-in-surface"></div>
 
                 <ion-card-subtitle class="ion-text-center link-container">
                     By creating your account, you agree with our
@@ -126,8 +122,6 @@ import { App } from '@capacitor/app';
 import Alert from '@/utils/Alert';
 import Intro from '@/views/kick-off/Intro.vue';
 import Platform from '@/utils/Platform';
-import { faGoogle } from '@fortawesome/free-brands-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { FirecrackerError } from '@/domains/FirecrackerError';
 import Swiper from 'swiper';
 
@@ -135,7 +129,6 @@ export default defineComponent({
     name: 'SignIn',
     components: {
         IonFooter,
-        FontAwesomeIcon,
         Intro,
         IonButton,
         IonContent,
@@ -169,7 +162,6 @@ export default defineComponent({
             activeIndex: 0,
             introSkipped: false,
             isAndroid: true,
-            faGoogle,
         };
     },
     methods: {
@@ -414,10 +406,40 @@ export default defineComponent({
     --color: var(--ion-text-color-step-300);
 }
 
+/* Match both platform buttons in layout while keeping Google's own
+ * light/dark branding. The web iframe itself is configured through GIS. */
+.google-sign-in-surface {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 288px);
+    min-height: var(--touch-target);
+}
+
 .android-google-sign-in {
+    --background: #ffffff;
+    --color: #1f1f1f;
+    --border-color: #747775;
+    --border-style: solid;
+    --border-width: 1px;
+    --border-radius: var(--radius-pill);
+    --box-shadow: none;
+    --padding-start: 12px;
+    --padding-end: 12px;
     --background-focused-opacity: 0;
     --background-hover-opacity: 0.05;
+    width: 100%;
     min-height: var(--touch-target);
+    margin: 0;
+    font-family: 'Google Sans', Roboto, var(--font-family-base);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+}
+
+:global(body.dark .android-google-sign-in) {
+    --background: #131314;
+    --color: #e3e3e3;
+    --border-color: #8e918f;
 }
 
 .android-google-sign-in::part(native):focus-visible {
@@ -426,9 +448,10 @@ export default defineComponent({
 }
 
 .google-sign-in-icon {
-    width: var(--icon-md);
-    height: var(--icon-md);
-    margin-inline-end: var(--space-xs);
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    margin-inline-end: 10px;
 }
 
 .google-play-container {

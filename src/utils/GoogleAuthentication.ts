@@ -23,7 +23,8 @@ export default class GoogleAuthentication {
         identity.renderButton(element, {
             type: 'standard',
             size: 'large',
-            shape: 'rectangular',
+            shape: 'pill',
+            width: Math.min(288, element.clientWidth || 288),
             theme: isModeDark() ? 'filled_black' : 'outline',
             text: 'continue_with',
             logo_alignment: 'left',
