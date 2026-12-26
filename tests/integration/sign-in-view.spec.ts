@@ -103,23 +103,42 @@ describe('Sign-in onboarding', () => {
         expect(googleButton.isVisible()).toBe(true);
         expect(wrapper.find('.swiper #google-sign-in').exists()).toBe(false);
         expect(GoogleAuthentication.loadWebButton).toHaveBeenCalledWith(googleButton.element, expect.any(Function));
+
+        await wrapper.get('.intro-skip').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('#google-sign-in').element).toBe(googleButton.element);
+        expect(googleButton.isVisible()).toBe(true);
+
+        await wrapper.get('.intro-reopen').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('#google-sign-in').element).toBe(googleButton.element);
+        expect(GoogleAuthentication.loadWebButton).toHaveBeenCalledTimes(1);
     });
 
-    it('skips and reopens onboarding without starting authentication', async () => {
+    it('shows a dedicated sign-in screen on skip and reopens onboarding without starting authentication', async () => {
         const wrapper = await mountView();
+
+        expect(wrapper.find('.intro-reopen').exists()).toBe(false);
+        expect(wrapper.find('.sign-in-logo').exists()).toBe(false);
 
         await wrapper.get('.intro-skip').trigger('click');
         await flushPromises();
 
-        expect(wrapper.get('.intro-panel').isVisible()).toBe(false);
+        expect(wrapper.get('#sign-in').isVisible()).toBe(false);
+        expect(wrapper.get('.sign-in-footer').classes()).toContain('sign-in-footer--standalone');
+        expect(wrapper.get('.sign-in-logo').isVisible()).toBe(true);
+        expect(wrapper.get('#sign-in-heading').text()).toBe('Firecracker Vocabulary Flashcards');
         expect(wrapper.get('.android-google-sign-in').isVisible()).toBe(true);
         expect(document.activeElement).toBe(wrapper.get('#sign-in-heading').element);
         expect(Alert.presentConfirm).not.toHaveBeenCalled();
 
-        await wrapper.get('.intro-dismissed button').trigger('click');
+        await wrapper.get('.intro-reopen').trigger('click');
         await flushPromises();
 
         expect(wrapper.get('.intro-panel').isVisible()).toBe(true);
+        expect(wrapper.get('.sign-in-footer').classes()).not.toContain('sign-in-footer--standalone');
+        expect(wrapper.find('.sign-in-logo').exists()).toBe(false);
+        expect(wrapper.find('.intro-reopen').exists()).toBe(false);
         expect(wrapper.get('.intro-progress').text()).toBe('1 of 4');
     });
 
@@ -146,6 +165,7 @@ describe('Sign-in onboarding', () => {
         await flushPromises();
 
         expect(wrapper.get('.intro-panel').isVisible()).toBe(false);
+        expect(wrapper.get('.sign-in-footer').classes()).toContain('sign-in-footer--standalone');
         expect(wrapper.get('.android-google-sign-in').isVisible()).toBe(true);
         expect(Alert.presentConfirm).not.toHaveBeenCalled();
     });

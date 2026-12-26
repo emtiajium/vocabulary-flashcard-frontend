@@ -1,8 +1,8 @@
 <template>
     <ion-page>
-        <ion-content id="sign-in">
+        <ion-content v-show="!introSkipped" id="sign-in">
             <main class="intro-shell">
-                <section v-show="!introSkipped" class="intro-panel" aria-label="Introduction">
+                <section class="intro-panel" aria-label="Introduction">
                     <div class="intro-top">
                         <p ref="introProgress" class="intro-progress" tabindex="-1" aria-live="polite">
                             {{ activeIndex + 1 }} of {{ introSlideCount }}
@@ -46,16 +46,26 @@
                         </ion-button>
                     </div>
                 </section>
-
-                <div v-show="introSkipped" class="intro-dismissed">
-                    <ion-button fill="clear" @click="showIntro">Show introduction</ion-button>
-                </div>
             </main>
         </ion-content>
 
-        <ion-footer class="sign-in-footer">
+        <ion-footer
+            class="sign-in-footer"
+            :class="{ 'sign-in-footer--standalone': introSkipped, 'ion-no-border': introSkipped }"
+        >
             <section class="sign-in-actions" aria-labelledby="sign-in-heading">
-                <h1 id="sign-in-heading" ref="signInHeading" tabindex="-1">Get started</h1>
+                <img
+                    v-if="introSkipped"
+                    src="/assets/icon/firecracker-icon.svg"
+                    class="sign-in-logo"
+                    alt=""
+                    width="96"
+                    height="96"
+                />
+                <h1 id="sign-in-heading" ref="signInHeading" tabindex="-1">
+                    {{ introSkipped ? 'Firecracker Vocabulary Flashcards' : 'Get started' }}
+                </h1>
+                <p v-if="introSkipped" class="sign-in-tagline">Learn words. Remember them for longer.</p>
                 <div v-if="isAndroid" class="display-flex ion-justify-content-center">
                     <ion-button class="android-google-sign-in" color="primary" fill="solid" @click="handleClick()">
                         <font-awesome-icon
@@ -93,6 +103,10 @@
                         class="google-play"
                     />
                 </a>
+
+                <ion-button v-if="introSkipped" fill="clear" class="intro-reopen" @click="showIntro">
+                    Learn how it works
+                </ion-button>
             </section>
         </ion-footer>
     </ion-page>
@@ -288,7 +302,7 @@ export default defineComponent({
 
 .intro-skip,
 .intro-navigation ion-button,
-.intro-dismissed ion-button {
+.intro-reopen {
     min-height: var(--touch-target);
 }
 
@@ -332,14 +346,23 @@ export default defineComponent({
     border-radius: var(--radius-pill);
 }
 
-.intro-dismissed {
-    text-align: center;
-}
-
 .sign-in-footer {
     background: var(--ion-card-background);
     border-top: 1px solid var(--app-border-color);
     padding-bottom: var(--ion-safe-area-bottom, 0px);
+}
+
+/* Once onboarding is dismissed, use the whole screen for sign-in. The same
+ * Google button stays mounted, so switching layouts never reloads its iframe. */
+.sign-in-footer--standalone {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    border-top: 0;
+    background: var(--ion-background-color);
+    padding-top: var(--ion-safe-area-top, 0px);
 }
 
 .sign-in-actions {
@@ -356,6 +379,39 @@ export default defineComponent({
     margin: 0;
     font-size: var(--text-lg);
     font-weight: var(--font-weight-semibold);
+    text-align: center;
+}
+
+.sign-in-footer--standalone .sign-in-actions {
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    margin-block: auto;
+    gap: var(--space-md);
+}
+
+.sign-in-footer--standalone .sign-in-actions h1 {
+    max-width: 24rem;
+    font-size: clamp(var(--text-xl), 5vw, var(--text-2xl));
+    line-height: var(--leading-tight);
+}
+
+.sign-in-logo {
+    display: block;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+}
+
+.sign-in-tagline {
+    margin: 0 0 var(--space-sm);
+    color: var(--ion-text-color-step-300);
+    text-align: center;
+}
+
+.intro-reopen {
+    font-size: var(--text-sm);
+    --color: var(--ion-text-color-step-300);
 }
 
 .android-google-sign-in {
