@@ -146,6 +146,10 @@ describe('Sign-in onboarding', () => {
         const wrapper = await mountView();
         const [back, next] = wrapper.findAll('.intro-navigation button');
 
+        expect(back.attributes('fill')).toBe('clear');
+        expect(next.attributes('fill')).toBe('outline');
+        expect(wrapper.get('.intro-skip').attributes('fill')).toBe('clear');
+        expect(wrapper.get('.android-google-sign-in').attributes('fill')).toBe('solid');
         expect(back.attributes('disabled')).toBeDefined();
         await next.trigger('click');
         expect(wrapper.get('.intro-progress').text()).toBe('2 of 4');
@@ -160,6 +164,7 @@ describe('Sign-in onboarding', () => {
         await wrapper.vm.$nextTick();
         expect(wrapper.get('[aria-current="step"]').attributes('aria-label')).toBe('Go to introduction slide 4');
         expect(next.text()).toBe('Done');
+        expect(next.attributes('fill')).toBe('outline');
 
         await next.trigger('click');
         await flushPromises();

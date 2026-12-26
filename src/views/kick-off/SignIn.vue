@@ -41,7 +41,7 @@
                         <ion-button fill="clear" :disabled="activeIndex === 0" @click="goToSlide(activeIndex - 1)">
                             Back
                         </ion-button>
-                        <ion-button @click="nextIntro">
+                        <ion-button fill="outline" @click="nextIntro">
                             {{ activeIndex === introSlideCount - 1 ? 'Done' : 'Next' }}
                         </ion-button>
                     </div>
