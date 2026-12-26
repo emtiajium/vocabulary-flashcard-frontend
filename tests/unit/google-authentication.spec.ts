@@ -30,7 +30,7 @@ describe('Google sign-in button configuration', () => {
 
     it('uses the official wide, light pill button and retains the consent callback', async () => {
         const element = document.createElement('div');
-        Object.defineProperty(element, 'clientWidth', { value: 320 });
+        Object.defineProperty(element, 'clientWidth', { value: 288 });
         (isModeDark as jest.Mock).mockReturnValue(false);
 
         await GoogleAuthentication.loadWebButton(element, callback);
@@ -63,5 +63,13 @@ describe('Google sign-in button configuration', () => {
             element,
             expect.objectContaining({ shape: 'pill', width: 240, theme: 'filled_black' }),
         );
+    });
+
+    it('lets Google size the button if the surface is not measurable yet', async () => {
+        const element = document.createElement('div');
+
+        await GoogleAuthentication.loadWebButton(element, callback);
+
+        expect(identity.renderButton.mock.calls[0][1]).not.toHaveProperty('width');
     });
 });

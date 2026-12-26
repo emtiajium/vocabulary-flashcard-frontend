@@ -3,7 +3,7 @@
         <ion-content v-show="!introSkipped" id="sign-in">
             <main class="intro-shell">
                 <section class="intro-panel" aria-label="Introduction">
-                    <div class="intro-top">
+                    <div class="display-flex ion-align-items-center ion-justify-content-between">
                         <p ref="introProgress" class="intro-progress" tabindex="-1" aria-live="polite">
                             {{ activeIndex + 1 }} of {{ introSlideCount }}
                         </p>
@@ -23,7 +23,10 @@
                         </div>
                     </div>
 
-                    <nav class="intro-pagination" aria-label="Introduction slides">
+                    <nav
+                        class="intro-pagination display-flex ion-justify-content-center"
+                        aria-label="Introduction slides"
+                    >
                         <button
                             v-for="index in introSlideCount"
                             :key="index"
@@ -37,7 +40,7 @@
                         </button>
                     </nav>
 
-                    <div class="intro-navigation">
+                    <div class="intro-navigation display-flex ion-align-items-center ion-justify-content-between">
                         <ion-button fill="clear" :disabled="activeIndex === 0" @click="goToSlide(activeIndex - 1)">
                             Back
                         </ion-button>
@@ -66,7 +69,10 @@
                     {{ introSkipped ? 'Firecracker Vocabulary Flashcards' : 'Get started' }}
                 </h1>
                 <p v-if="introSkipped" class="sign-in-tagline">Learn words. Remember them for longer.</p>
-                <div v-if="isAndroid" class="google-sign-in-surface">
+                <div
+                    v-if="isAndroid"
+                    class="google-sign-in-surface display-flex ion-align-items-center ion-justify-content-center"
+                >
                     <ion-button class="android-google-sign-in" fill="solid" shape="round" @click="handleClick()">
                         <img
                             src="/assets/icon/google-g.png"
@@ -79,7 +85,12 @@
                     </ion-button>
                 </div>
 
-                <div v-show="!isAndroid" id="google-sign-in" ref="googleSignIn" class="google-sign-in-surface"></div>
+                <div
+                    v-show="!isAndroid"
+                    id="google-sign-in"
+                    ref="googleSignIn"
+                    class="google-sign-in-surface display-flex ion-align-items-center ion-justify-content-center"
+                ></div>
 
                 <ion-card-subtitle class="ion-text-center link-container">
                     By creating your account, you agree with our
@@ -91,7 +102,7 @@
                     href="https://play.google.com/store/apps/details?id=com.emtiajium.firecracker.collaborative.vocab.practice&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="google-play-container"
+                    class="display-flex ion-justify-content-center"
                 >
                     <img
                         alt="Get it on Google Play"
@@ -169,10 +180,14 @@ export default defineComponent({
             if (this.swiper) {
                 return;
             }
+            const themeStyles = getComputedStyle(document.documentElement);
+            const spacing = parseFloat(themeStyles.getPropertyValue('--space-sm'));
+            const duration = themeStyles.getPropertyValue('--duration-slow').trim();
+            const durationMs = parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
             this.swiper = markRaw(
                 new Swiper(this.$refs.introSwiper as HTMLElement, {
-                    spaceBetween: 10,
-                    speed: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 300,
+                    spaceBetween: spacing || 0,
+                    speed: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : durationMs || 0,
                     on: {
                         slideChange: (swiper: Swiper): void => {
                             this.activeIndex = swiper.activeIndex;
@@ -279,13 +294,6 @@ export default defineComponent({
     width: 100%;
 }
 
-.intro-top,
-.intro-navigation {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
 .intro-progress {
     margin: 0;
     font-size: var(--text-sm);
@@ -310,11 +318,6 @@ export default defineComponent({
     padding: var(--space-sm);
 }
 
-.intro-pagination {
-    display: flex;
-    justify-content: center;
-}
-
 .intro-dot {
     display: grid;
     place-items: center;
@@ -326,14 +329,14 @@ export default defineComponent({
 
 .intro-dot span {
     display: block;
-    width: 10px;
-    height: 10px;
+    width: var(--space-xs);
+    height: var(--space-xs);
     background: var(--ion-text-color-step-400);
     border-radius: 50%;
 }
 
 .intro-dot[aria-current='step'] span {
-    width: 20px;
+    width: calc(var(--space-xs) * 2);
     background: var(--ion-color-primary);
     border-radius: var(--radius-pill);
 }
@@ -412,9 +415,6 @@ export default defineComponent({
 /* Match both platform buttons in layout. Android inherits theme colours
  * from the app palette; the web iframe is configured through GIS. */
 .google-sign-in-surface {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: min(100%, 288px);
     min-height: var(--touch-target);
 }
@@ -427,16 +427,14 @@ export default defineComponent({
     --border-width: 1px;
     --border-radius: var(--radius-pill);
     --box-shadow: none;
-    --padding-start: 12px;
-    --padding-end: 12px;
+    --padding-start: var(--space-sm);
+    --padding-end: var(--space-sm);
     --background-focused-opacity: 0;
     --background-hover-opacity: 0.05;
     width: 100%;
     min-height: var(--touch-target);
     margin: 0;
-    font-family: 'Google Sans', Roboto, var(--font-family-base);
-    font-size: 14px;
-    font-weight: var(--font-weight-medium);
+    font-family: var(--font-family-base);
 }
 
 .android-google-sign-in::part(native):focus-visible {
@@ -445,15 +443,10 @@ export default defineComponent({
 }
 
 .google-sign-in-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     object-fit: contain;
-    margin-inline-end: 10px;
-}
-
-.google-play-container {
-    display: flex;
-    justify-content: center;
+    margin-inline-end: var(--space-xs);
 }
 
 .google-play {

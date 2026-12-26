@@ -20,11 +20,13 @@ export default class GoogleAuthentication {
             });
         }
         const identity = await GoogleAuthentication.webClient;
+        // The shared sign-in surface defines the width on both platforms.
+        const width = element.clientWidth;
         identity.renderButton(element, {
             type: 'standard',
             size: 'large',
             shape: 'pill',
-            width: Math.min(288, element.clientWidth || 288),
+            ...(width > 0 ? { width } : {}),
             theme: isModeDark() ? 'filled_black' : 'outline',
             text: 'continue_with',
             logo_alignment: 'left',

@@ -6,6 +6,7 @@ import SignIn from '@/views/kick-off/SignIn.vue';
 import GoogleAuthentication from '@/utils/GoogleAuthentication';
 import Platform from '@/utils/Platform';
 import Alert from '@/utils/Alert';
+import Swiper from 'swiper';
 
 jest.mock('@ionic/vue', () => {
     const { defineComponent: define } = jest.requireActual('vue');
@@ -79,6 +80,30 @@ describe('Sign-in onboarding', () => {
     afterEach(() => {
         while (wrappers.length) {
             wrappers.pop()?.unmount();
+        }
+    });
+
+    it.each([
+        ['320ms', false, 320],
+        ['0.32s', false, 320],
+        ['320ms', true, 0],
+    ])('uses the theme spacing and motion tokens (%s, reduced motion: %s)', async (duration, reducedMotion, speed) => {
+        const { style } = document.documentElement;
+        style.setProperty('--space-sm', '12px');
+        style.setProperty('--duration-slow', duration);
+        const originalMatchMedia = window.matchMedia;
+        window.matchMedia = jest.fn().mockReturnValue({ matches: reducedMotion });
+        try {
+            await mountView();
+
+            expect(Swiper).toHaveBeenCalledWith(
+                expect.any(HTMLElement),
+                expect.objectContaining({ spaceBetween: 12, speed }),
+            );
+        } finally {
+            style.removeProperty('--space-sm');
+            style.removeProperty('--duration-slow');
+            window.matchMedia = originalMatchMedia;
         }
     });
 
