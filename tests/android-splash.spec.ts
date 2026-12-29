@@ -26,7 +26,9 @@ describe('Android Firecracker Bloom', () => {
         expect(vector).toContain('android:width="288dp" android:height="288dp"');
         expect(animation).toContain('android:drawable="@drawable/firecracker_flower"');
 
-        const targets = Array.from(animation.matchAll(/android:name="([^"]+)" android:animation="@animator\/([^"]+)"/g));
+        const targets = Array.from(
+            animation.matchAll(/android:name="([^"]+)" android:animation="@animator\/([^"]+)"/g),
+        );
         expect(targets).toHaveLength(6);
         targets.forEach(([, group, animator]) => {
             expect(vector).toContain(`android:name="${group}"`);
