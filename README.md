@@ -70,9 +70,9 @@
 
 ➜ Foreground (Launcher icon): Visit [here](https://easyappicon.com/)
 
-➜ Splash screen: Visit [here](https://romannurik.github.io/AndroidAssetStudio/nine-patches.html)
+➜ Splash screen: Firecracker Bloom uses the native Android SplashScreen API with the existing flower artwork, a 600 ms animated vector on Android 12+, and a static vector on Android 7–11. The native light/dark backgrounds match the Ionic theme. All resources are in `android-replacer/app/src/main/res`.
 
-> Draw the stretchable patches manually using the Draw 9-patch tool. See details from [here](https://developer.android.com/studio/write/draw9patch)
+> Test cold launches from the launcher on a phone, 7-inch and 10-inch tablet (both orientations and system themes), plus Android 7–11 compatibility and disabled system animations. The app dismisses the splash when Vue mounts, or after a three-second safety timeout; the existing startup skeleton handles subsequent loading.
 
 ➜ Play store screenshots: automated — see [Play Store screenshots (automated)](#play-store-screenshots-automated)
 

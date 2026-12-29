@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/firecracker_flower">
+    <target android:name="petal_top_left" android:animation="@animator/firecracker_petal_top_left" />
+    <target android:name="petal_top_right" android:animation="@animator/firecracker_petal_top_right" />
+    <target android:name="petal_bottom_right" android:animation="@animator/firecracker_petal_bottom_right" />
+    <target android:name="petal_bottom_left" android:animation="@animator/firecracker_petal_bottom_left" />
+    <target android:name="petal_left" android:animation="@animator/firecracker_petal_left" />
+    <target android:name="flower_center" android:animation="@animator/firecracker_flower_center" />
+</animated-vector>

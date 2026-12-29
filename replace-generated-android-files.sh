@@ -2,18 +2,12 @@
 
 # MainActivity.java
 cp -R ./android-replacer/app/src/main/java/com/emtiajium/firecracker/collaborative/vocab/practice/MainActivity.java ./android/app/src/main/java/com/emtiajium/firecracker/collaborative/vocab/practice/MainActivity.java
-# Splash screen
+# Splash screen (native, density independent)
 cp -R ./android-replacer/app/src/main/res/drawable ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-land-hdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-land-mdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-land-xhdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-land-xxhdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-land-xxxhdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-port-hdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-port-mdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-port-xhdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-port-xxhdpi ./android/app/src/main/res
-cp -R ./android-replacer/app/src/main/res/drawable-port-xxxhdpi ./android/app/src/main/res
+cp -R ./android-replacer/app/src/main/res/drawable-v31 ./android/app/src/main/res
+cp -R ./android-replacer/app/src/main/res/animator ./android/app/src/main/res
+cp -R ./android-replacer/app/src/main/res/values-night ./android/app/src/main/res
+cp ./android-replacer/app/src/main/res/values/splash.xml ./android/app/src/main/res/values/splash.xml
 # Logo
 cp -R ./android-replacer/app/src/main/res/mipmap-hdpi ./android/app/src/main/res
 cp -R ./android-replacer/app/src/main/res/mipmap-mdpi ./android/app/src/main/res
@@ -26,8 +20,7 @@ cp ./android-replacer/app/src/main/res/values/ic_launcher_background.xml ./andro
 cp ./android-replacer/app/src/main/res/values/strings.xml ./android/app/src/main/res/values/strings.xml
 node set-firebase-server-client-id.js
 cp ./android-replacer/app/src/main/res/values/styles.xml ./android/app/src/main/res/values/styles.xml
-rm -rf ./android/app/src/main/res/values-v26 && mkdir ./android/app/src/main/res/values-v26
-cp ./android-replacer/app/src/main/res/values-v26/styles-v26.xml ./android/app/src/main/res/values-v26/styles.xml
+rm -f ./android/app/src/main/res/values-v26/styles.xml
 # AndroidManifest
 cp ./android-replacer/app/src/main/AndroidManifest.xml ./android/app/src/main/AndroidManifest.xml
 # App-level build.gradle

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the Ionic background colour in src/styles/color-variables.css. -->
+    <color name="splash_background">#f2f7f4</color>
+    <item type="drawable" name="firecracker_bloom">@drawable/firecracker_flower</item>
+</resources>
