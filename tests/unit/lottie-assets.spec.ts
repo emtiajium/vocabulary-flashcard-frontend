@@ -346,3 +346,66 @@ describe('Lottie animation assets', () => {
         }
     });
 });
+
+describe('Retention animation', () => {
+    const document = asDocument(retention);
+    const layerNamed = (name: string): ShapeLayer => {
+        const layer = document.layers.find((candidate) => candidate.nm === name);
+        if (!layer) {
+            throw new Error(`Missing retention layer: ${name}`);
+        }
+        return layer;
+    };
+
+    it.each([
+        [20, 0],
+        [60, 1],
+        [100, 2],
+    ])('SHOULD highlight only the current stage at frame %i', (frame, activeIndex) => {
+        const markers = layerNamed('Footer progress markers');
+        expect(markers.shapes).toHaveLength(3);
+
+        ['Learn label', 'Review label', 'Remember label'].forEach((name, index) => {
+            expect(valueAt(layerNamed(name).ks.o, frame)[0]).toBe(index === activeIndex ? 100 : 0);
+        });
+
+        markers.shapes.forEach((shape, index) => {
+            const group = shape as { it: { ty: string; o: Track; s: Track }[] };
+            const transform = group.it.find((item) => item.ty === 'tr');
+            if (!transform) {
+                throw new Error('Missing progress marker transform');
+            }
+
+            const isActive = index === activeIndex;
+            expect(valueAt(transform.o, frame)[0]).toBe(isActive ? 100 : 30);
+            expect(valueAt(transform.s, frame)).toEqual(isActive ? [140, 140] : [100, 100]);
+        });
+    });
+
+    it('SHOULD maintain equal vertical spacing around the flashcard text', () => {
+        const frame = 20;
+        const bounds = (name: string): number[] => {
+            const layer = layerNamed(name);
+            const y = valueAt(layer.ks.p, frame)[1];
+            const points = collectPoints(layer.shapes, [0, 0], 1).map((point) => point[1] + y);
+            return [Math.min(...points), Math.max(...points)];
+        };
+        const panel = layerNamed('Card panel');
+        const panelGroup = panel.shapes[0] as { it: { ty: string; w: Track }[] };
+        const stroke = panelGroup.it.find((item) => item.ty === 'st');
+        if (!stroke) {
+            throw new Error('Missing card panel stroke');
+        }
+        const halfStroke = valueAt(stroke.w, frame)[0] / 2;
+        const [cardTop, cardBottom] = bounds('Card panel');
+        const [headingTop, headingBottom] = bounds('Vocabulary heading');
+        const [wordTop, wordBottom] = bounds('Vocabulary word');
+        const [meaningTop, meaningBottom] = bounds('Meaning');
+
+        const topPadding = headingTop - cardTop - halfStroke;
+        expect(topPadding).toBeGreaterThan(0);
+        [wordTop - headingBottom, meaningTop - wordBottom, cardBottom - halfStroke - meaningBottom].forEach((gap) => {
+            expect(gap).toBeCloseTo(topPadding, 4);
+        });
+    });
+});
