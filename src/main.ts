@@ -1,11 +1,14 @@
 import 'reflect-metadata';
 import '@/styles/main.css';
-import { createApp } from 'vue';
+import { createApp, nextTick } from 'vue';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { IonicVue } from '@ionic/vue';
 import App from '@/App.vue';
 import router from '@/router';
 import { initTheme } from '@/utils/dark-mode';
 import { isStoreScreenshotMode, startStoreScreenshotSession } from '@/store-screenshot';
+
+const StartupSplash = registerPlugin<{ ready(): Promise<void> }>('StartupSplash');
 
 async function bootstrap(): Promise<void> {
     if (isStoreScreenshotMode()) {
@@ -23,6 +26,16 @@ async function bootstrap(): Promise<void> {
     await router.isReady();
     await initTheme();
     app.mount('#app');
+
+    if (Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('StartupSplash')) {
+        await nextTick();
+        // Let the mounted Ionic outlet lay out before dismissing the native splash.
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                void StartupSplash.ready().catch(console.error);
+            });
+        });
+    }
 }
 
 bootstrap();

@@ -70,9 +70,9 @@
 
 ➜ Foreground (Launcher icon): Visit [here](https://easyappicon.com/)
 
-➜ Splash screen: Visit [here](https://romannurik.github.io/AndroidAssetStudio/nine-patches.html)
+➜ Splash screen: Firecracker Bloom uses the native Android SplashScreen API with the existing flower artwork, a 600 ms animated vector on Android 12+, and a static vector on Android 7–11. The native light/dark backgrounds match the Ionic theme. All resources are in `android-replacer/app/src/main/res`.
 
-> Draw the stretchable patches manually using the Draw 9-patch tool. See details from [here](https://developer.android.com/studio/write/draw9patch)
+> Test cold launches from the launcher on a phone, 7-inch and 10-inch tablet (both orientations and system themes), plus Android 7–11 compatibility and disabled system animations. The app dismisses the splash when Vue mounts, or after a three-second safety timeout; the existing startup skeleton handles subsequent loading.
 
 ➜ Play store screenshots: automated — see [Play Store screenshots (automated)](#play-store-screenshots-automated)
 
@@ -171,6 +171,7 @@ The finished images land in `play-store/rendered/<device-type>/`.
 
 ## Change Log
 
+-   `11.0.6`: Introduced Firecracker Bloom, a native Android splash screen with a blooming flower animation, automatic light/dark backgrounds, smooth startup transitions, adaptive phone/tablet sizing, and a static fallback on Android 7–11. Improved the onboarding retention animation with active progress markers and consistent flashcard spacing. Added TypeScript checking to CI.
 -   `11.0.5`: Improved onboarding with optional, accessible introduction slides, a dedicated sign-in screen after skipping or completing the introduction, and a consistent Google sign-in experience across Android and web. Updated the styling to reuse the existing light/dark theme, design tokens, and link conventions.
 -   `11.0.4`: Upgraded Node.js to 26.15.1 LTS to fix CVE-2026-143945 in `JSON.parse()`.
 -   `11.0.3`: Fixed Android dark mode on cold launch by detecting the system theme before rendering the app.
